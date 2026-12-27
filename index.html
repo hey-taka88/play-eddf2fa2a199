@@ -13,7 +13,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#110d2a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; media-src blob:; font-src data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; media-src blob:; font-src data:; connect-src 'self' https://harbor-2baaef3857.1105hey1105.workers.dev; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>試遊の招待状</title>
 <style>
@@ -47,7 +47,7 @@ button{background:#ffc58b;color:#240f24;box-shadow:0 4px 0 #a44361;cursor:pointe
 (()=>{
  "use strict";
  const item=id=>document.getElementById(id);
- const valid=id=>/^[A-Za-z0-9_-]{43}$/.test(id);
+ const valid=id=>/^[A-Za-z0-9_-]{43}(?:\.[A-Za-z0-9_-]{43})?$/.test(id);
  function help(title,message,ask){
   item("tide").hidden=true;
   item("title").textContent=title;item("message").textContent=message;
@@ -63,8 +63,8 @@ button{background:#ffc58b;color:#240f24;box-shadow:0 4px 0 #a44361;cursor:pointe
  };
  item("address").addEventListener("keydown",e=>{if(e.key==="Enter")item("check").click()});
  window.addEventListener("hashchange",()=>location.reload(),{once:true});
- const id=location.hash.slice(1);
- if(!valid(id)){
+ const invite=location.hash.slice(1),id=invite.split(".")[0];
+ if(!valid(invite)){
   help("試遊の招待状","招待リンクを最後まで開いてください。末尾が切れていたら、届いたURLを下に貼り付けてください。",true);return;
  }
  if(!window.crypto?.subtle){help("ブラウザで開いてください","このURLをコピーして Safari や Chrome で開いてください。",false);return}
