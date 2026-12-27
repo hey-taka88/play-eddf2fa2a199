@@ -1,0 +1,90 @@
+<!doctype html><!--
+- 作成日: 2026-12-27
+- ステータス: 候補
+- 使用スキル: qa-canon-check
+- 入力: スマホ用体験版・配布用の入口
+- 対応ID: 体験版（章・話IDなし）
+- canon照合日: 2026-12-27
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#110d2a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; media-src blob:; font-src data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>試遊の招待状</title>
+<style>
+:root{color-scheme:dark;background:#110d2a;color:#fff1d7;font-family:'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif}
+body{margin:0}main{min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at 50% 26%,#372550 0%,#1d1436 42%,#100b20 90%)}
+h1{font-size:clamp(19px,4vw,26px);line-height:1.5;letter-spacing:.1em;font-weight:500;margin:28px 0 12px}
+p{max-width:24em;margin:0 auto 9px;color:#e4d6f1;line-height:1.95;font-size:15px;text-wrap:balance}
+section{margin:34px 21px;width:min(420px,88%)}
+svg{width:100px;height:auto;filter:drop-shadow(0 5px 0 #4b2258);shape-rendering:crispEdges}
+button,input{font:inherit;box-sizing:border-box;border:2px solid #ffd5aa;width:100%;padding:12px 10px;margin:8px 0}
+input{background:#170e2a;color:#fff;letter-spacing:.01em;border-color:#917da9;font-size:16px}
+button{background:#ffc58b;color:#240f24;box-shadow:0 4px 0 #a44361;cursor:pointer}
+[hidden]{display:none!important}
+#tide{margin:22px auto 0;display:flex;height:6px;justify-content:center;gap:8px}
+#tide i{display:block;background:#ffbba3;width:6px;animation:glow 1.2s ease-in-out alternate infinite}
+#tide i:nth-child(2){animation-delay:.18s}#tide i:nth-child(3){animation-delay:.36s}
+@keyframes glow{to{opacity:.15;transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){#tide i{animation:none}}
+</style></head>
+<body>
+<main><section>
+<svg aria-hidden="true" viewBox="0 0 40 26"><path fill="#fbcb8c" d="M1 6h5v1H1zm2-2h1v5H3zm32 14h5v1h-5zm2-2h1v5h-1zM28 0h2v2h-2zM8 22h2v2H8z"/>
+<path fill="#f6a698" d="M7 5h26v17H7z"/><path fill="#ffecc5" d="M8 6h24v15H8z"/><path fill="#d78774" d="m8 6 12 9L32 6v2l-12 9L8 8zm0 14 8-6v2l-8 5zm24 0-8-6v2l8 5z"/><path fill="#be466d" d="M15 12h2v-1h2v1h2v-1h2v1h2v3h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ff91a1" d="M16 12h3v1h2v-1h3v3h-2v1h-1v1h-2v-1h-1v-1h-2z"/></svg>
+<h1 id="title">招待状を開いています</h1>
+<p id="message" role="status">少しだけお待ちください。</p>
+<div id="tide" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="manual" hidden><input id="address" type="url" inputmode="url" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="招待リンク" placeholder="届いたURLを貼り付ける"><button id="check" type="button">招待状を開く</button></div>
+<button id="again" type="button" hidden>もう一度読み込む</button>
+<noscript>ご利用のブラウザで JavaScript を有効にして開いてください。</noscript>
+</section></main>
+<script>
+(()=>{
+ "use strict";
+ const item=id=>document.getElementById(id);
+ const valid=id=>/^[A-Za-z0-9_-]{43}$/.test(id);
+ function help(title,message,ask){
+  item("tide").hidden=true;
+  item("title").textContent=title;item("message").textContent=message;
+  item("manual").hidden=!ask;item("again").hidden=ask;
+ }
+ item("again").onclick=()=>location.reload();
+ item("check").onclick=()=>{
+  try{
+   const u=new URL(item("address").value.trim());
+   if(u.origin!==location.origin||u.pathname.replace(/\/$/,"")!==location.pathname.replace(/\/$/,"")||!valid(u.hash.slice(1)))throw new Error();
+   item("address").value="";history.replaceState(null,"",location.pathname+location.search+u.hash);location.reload();
+  }catch{item("message").textContent="この招待状のリンクを、末尾の # 以降も含めて貼り付けてください。"}
+ };
+ item("address").addEventListener("keydown",e=>{if(e.key==="Enter")item("check").click()});
+ window.addEventListener("hashchange",()=>location.reload(),{once:true});
+ const id=location.hash.slice(1);
+ if(!valid(id)){
+  help("試遊の招待状","招待リンクを最後まで開いてください。末尾が切れていたら、届いたURLを下に貼り付けてください。",true);return;
+ }
+ if(!window.crypto?.subtle){help("ブラウザで開いてください","このURLをコピーして Safari や Chrome で開いてください。",false);return}
+ (async()=>{
+  const bytes=Uint8Array.from(atob(id.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey("raw",bytes,"AES-GCM",false,["decrypt"]);
+  const encoder=new TextEncoder();
+  async function openFile(name){
+   if(!/^(?:start|[a-f0-9]{24})\.bin$/.test(name))throw new Error();
+   const res=await fetch("./data/"+name,{credentials:"omit",referrerPolicy:"no-referrer",cache:name==="start.bin"?"no-cache":"default"});
+   if(!res.ok)throw new Error();
+   const packet=new Uint8Array(await res.arrayBuffer());
+   return crypto.subtle.decrypt({name:"AES-GCM",iv:packet.subarray(0,12),additionalData:encoder.encode(name)},key,packet.subarray(12));
+  }
+  const doc=new TextDecoder().decode(await openFile("start.bin"));
+  document.open();window.readGameFile=openFile;document.write(doc);document.close();
+ })().catch(e=>{
+  if(e.name==="OperationError")help("リンクを確認してください","招待リンクが違うか、変更されています。新しいURLを最後まで貼り付けてください。",true);
+  else help("読み込めませんでした","通信を確認して、もう一度お試しください。",false);
+ });
+})();
+</script>
+</body></html>
